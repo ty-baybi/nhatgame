@@ -1,0 +1,527 @@
+/* ====== RESET & BASE ====== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg-dark: #0c0c1d;
+    --bg-card: rgba(12, 12, 30, 0.92);
+    --accent: #ffcc00;
+    --accent-glow: #ffe066;
+    --accent-dim: #997a00;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+    --danger: #ff4466;
+    --success: #44ff88;
+    --key-gold: #ffdd44;
+    --door-green: #44ffaa;
+    --pixel-purple: #9944ff;
+    --pixel-blue: #4488ff;
+    --pixel-pink: #ff44aa;
+}
+
+body {
+    font-family: 'Press Start 2P', 'Silkscreen', monospace;
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    user-select: none;
+    -webkit-user-select: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* ====== SCANLINE OVERLAY ====== */
+.scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.06) 2px,
+        rgba(0, 0, 0, 0.06) 4px
+    );
+    mix-blend-mode: multiply;
+}
+
+/* ====== SCREENS ====== */
+.screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+.screen.active { display: flex; }
+
+/* ====== START SCREEN ====== */
+#startScreen {
+    background: var(--bg-dark);
+    overflow: hidden;
+}
+
+.start-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 40%, rgba(153, 68, 255, 0.1) 0%, transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(68, 136, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(255, 68, 170, 0.05) 0%, transparent 40%);
+    animation: bgPulse 6s ease-in-out infinite;
+}
+
+/* Pixel stars background */
+.pixel-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.pixel-star {
+    position: absolute;
+    background: #fff;
+    image-rendering: pixelated;
+    animation: twinkle var(--duration) ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+
+@keyframes bgPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+.start-content {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pixel Animal Preview */
+.pixel-animal-preview {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated;
+    animation: pixelBounce 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 12px rgba(153, 68, 255, 0.5));
+}
+
+.pixel-animal-preview canvas {
+    image-rendering: pixelated;
+    width: 64px;
+    height: 64px;
+}
+
+@keyframes pixelBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.game-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-shadow:
+        3px 3px 0 #996600,
+        -1px -1px 0 #ffe066,
+        0 0 20px rgba(255, 204, 0, 0.4),
+        0 0 40px rgba(255, 204, 0, 0.2);
+    margin: 0.5rem 0;
+    animation: titleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    from { text-shadow: 3px 3px 0 #996600, -1px -1px 0 #ffe066, 0 0 20px rgba(255, 204, 0, 0.4); }
+    to { text-shadow: 3px 3px 0 #996600, -1px -1px 0 #ffe066, 0 0 40px rgba(255, 204, 0, 0.6), 0 0 60px rgba(153, 68, 255, 0.3); }
+}
+
+.game-subtitle {
+    font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: var(--pixel-purple);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 10px rgba(153, 68, 255, 0.5);
+}
+
+.story-text {
+    max-width: 480px;
+    margin: 0 auto 1.5rem;
+    line-height: 2.2;
+    color: var(--text-dim);
+    font-size: 0.55rem;
+    font-family: 'Silkscreen', monospace;
+}
+
+.story-text p { margin-bottom: 0.4rem; }
+
+.key-text {
+    color: var(--key-gold);
+    text-shadow: 0 0 6px rgba(255, 221, 68, 0.5);
+}
+
+.door-text {
+    color: var(--door-green);
+    text-shadow: 0 0 6px rgba(68, 255, 170, 0.5);
+}
+
+.controls-info {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.control-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-dim);
+    font-size: 0.55rem;
+}
+
+.key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: rgba(153, 68, 255, 0.12);
+    border: 2px solid rgba(153, 68, 255, 0.4);
+    border-bottom: 4px solid rgba(153, 68, 255, 0.6);
+    border-radius: 4px;
+    font-size: 0.6rem;
+    color: var(--accent-glow);
+    font-family: 'Press Start 2P', monospace;
+    transition: transform 0.1s;
+}
+
+.key-cap:hover {
+    transform: translateY(-2px);
+    border-bottom-width: 6px;
+}
+
+.btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.75rem;
+    color: #0c0c1d;
+    background: var(--accent);
+    border: none;
+    border-bottom: 4px solid #997a00;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow:
+        0 0 20px rgba(255, 204, 0, 0.3),
+        inset 0 -2px 0 rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    image-rendering: pixelated;
+}
+
+.btn-start:hover {
+    transform: translateY(-2px);
+    border-bottom-width: 6px;
+    box-shadow: 0 0 30px rgba(255, 204, 0, 0.5);
+}
+
+.btn-start:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+}
+
+.difficulty-select {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.diff-btn {
+    padding: 0.5rem 1.2rem;
+    background: rgba(153, 68, 255, 0.08);
+    border: 2px solid rgba(153, 68, 255, 0.2);
+    border-bottom: 3px solid rgba(153, 68, 255, 0.3);
+    border-radius: 4px;
+    color: var(--text-dim);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.diff-btn:hover {
+    background: rgba(153, 68, 255, 0.15);
+    color: var(--text);
+    transform: translateY(-1px);
+}
+
+.diff-btn.active {
+    background: rgba(255, 204, 0, 0.15);
+    border-color: var(--accent);
+    border-bottom-color: #997a00;
+    color: var(--accent-glow);
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
+}
+
+/* ====== HUD ====== */
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, rgba(12, 12, 30, 0.95) 0%, rgba(12, 12, 30, 0.6) 70%, transparent 100%);
+    z-index: 20;
+    pointer-events: none;
+    border-bottom: 2px solid rgba(153, 68, 255, 0.15);
+}
+
+.hud-left, .hud-right {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+}
+
+.hud-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    font-family: 'Press Start 2P', monospace;
+}
+
+.hud-icon {
+    font-size: 0.6rem;
+    color: var(--pixel-purple);
+}
+
+.hud-item strong {
+    color: var(--accent-glow);
+    text-shadow: 0 0 6px rgba(255, 204, 0, 0.4);
+}
+
+#keyStatus.has-key .hud-icon {
+    animation: pixelPulse 0.5s ease;
+    color: var(--key-gold);
+}
+#keyStatus.has-key {
+    color: var(--key-gold);
+    text-shadow: 0 0 8px rgba(255, 221, 68, 0.4);
+}
+
+@keyframes pixelPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+}
+
+/* ====== GAME CANVAS ====== */
+#gameCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* ====== MESSAGE ====== */
+#message {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.6rem 1.2rem;
+    background: var(--bg-card);
+    border: 2px solid var(--pixel-purple);
+    border-radius: 2px;
+    font-size: 0.5rem;
+    font-family: 'Press Start 2P', monospace;
+    color: var(--text);
+    z-index: 25;
+    animation: fadeInMsg 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 0 15px rgba(153, 68, 255, 0.3);
+}
+
+#message.hidden { display: none; }
+
+@keyframes fadeInMsg {
+    from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ====== WIN SCREEN ====== */
+#winScreen { background: rgba(12, 12, 30, 0.95); }
+
+.win-content {
+    text-align: center;
+    animation: fadeInUp 0.6s ease;
+}
+
+.win-icon {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    animation: pixelBounce 1s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(255, 204, 0, 0.5));
+}
+
+.win-icon canvas {
+    image-rendering: pixelated;
+    width: 64px;
+    height: 64px;
+}
+
+.win-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.8rem, 3vw, 1.2rem);
+    color: var(--accent);
+    text-shadow:
+        2px 2px 0 #996600,
+        0 0 20px rgba(255, 204, 0, 0.5);
+    margin-bottom: 2rem;
+}
+
+.win-stats {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.2rem;
+    background: rgba(153, 68, 255, 0.08);
+    border: 2px solid rgba(153, 68, 255, 0.25);
+    border-radius: 2px;
+}
+
+.stat-label {
+    font-size: 0.4rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'Press Start 2P', monospace;
+}
+
+.stat-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1rem;
+    color: var(--accent-glow);
+    text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+}
+
+.btn-restart {
+    display: block;
+    margin: 0 auto;
+    padding: 0.5rem 1.2rem;
+    background: transparent;
+    border: 2px solid rgba(153, 68, 255, 0.3);
+    border-bottom: 3px solid rgba(153, 68, 255, 0.4);
+    border-radius: 2px;
+    color: var(--text-dim);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-restart:hover {
+    background: rgba(153, 68, 255, 0.1);
+    color: var(--text);
+    transform: translateY(-1px);
+}
+
+/* ====== MOBILE CONTROLS ====== */
+#mobileControls {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mobile-row {
+    display: flex;
+    gap: 4px;
+}
+
+.mobile-btn {
+    width: 56px;
+    height: 56px;
+    background: rgba(153, 68, 255, 0.12);
+    border: 2px solid rgba(153, 68, 255, 0.3);
+    border-bottom: 3px solid rgba(153, 68, 255, 0.5);
+    border-radius: 4px;
+    color: var(--accent-glow);
+    font-size: 1rem;
+    font-family: 'Press Start 2P', monospace;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-btn:active {
+    background: rgba(255, 204, 0, 0.2);
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+}
+
+@media (max-width: 768px) {
+    #mobileControls { display: flex; }
+    .controls-info { display: none; }
+}
+
+@media (max-width: 480px) {
+    .win-stats { flex-direction: column; gap: 0.75rem; }
+    .game-title { font-size: 1.5rem; }
+}
+
+/* ====== DAMAGE FLASH ====== */
+.damage-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 0, 0, 0.4);
+    pointer-events: none;
+    z-index: 100;
+    animation: flashOut 0.5s forwards;
+}
+
+@keyframes flashOut {
+    from { background: rgba(255, 68, 102, 0.5); }
+    to { background: transparent; }
+}

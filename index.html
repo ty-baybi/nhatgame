@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="nhatgame - Game giải mê cung pixel art với chú mèo dễ thương">
+    <title>🐾 nhatgame - Mê Cung Pixel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Scanline overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen active">
+        <div class="start-bg"></div>
+        <div class="pixel-stars" id="pixelStars"></div>
+        <div class="start-content">
+            <div class="pixel-animal-preview">
+                <canvas id="previewCanvas" width="64" height="64"></canvas>
+            </div>
+            <h1 class="game-title">NHATGAME</h1>
+            <p class="game-subtitle">~ Mê Cung Pixel ~</p>
+            <div class="story-text">
+                <p>▸ Chú mèo nhỏ bị lạc trong mê cung tối.</p>
+                <p>▸ Hãy giúp chú tìm đường thoát!</p>
+                <p>▸ Thu thập <span class="key-text">★ Chìa Khóa</span> rồi mở <span class="door-text">■ Cửa Thoát</span>.</p>
+            </div>
+            <div class="controls-info">
+                <div class="control-item">
+                    <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span>
+                    <span>Di chuyển</span>
+                </div>
+            </div>
+            <button id="startBtn" class="btn-start" onclick="startGame()">
+                <span>► BẮT ĐẦU CHƠI</span>
+            </button>
+            <div class="difficulty-select">
+                <button class="diff-btn active" data-size="small" onclick="setDifficulty(this, 11)">DỄ</button>
+                <button class="diff-btn" data-size="medium" onclick="setDifficulty(this, 17)">VỪA</button>
+                <button class="diff-btn" data-size="hard" onclick="setDifficulty(this, 23)">KHÓ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen">
+        <div id="hud">
+            <div class="hud-left">
+                <div class="hud-item" id="levelDisplay">
+                    <span class="hud-icon">LV</span>
+                    <span>Tầng: <strong id="levelNum">1</strong></span>
+                </div>
+                <div class="hud-item" id="livesDisplay">
+                    <span class="hud-icon" style="color: #ff4466;">❤</span>
+                    <span id="livesNum">3</span>
+                </div>
+                <div class="hud-item" id="keyStatus">
+                    <span class="hud-icon" id="keyIcon">✖</span>
+                    <span id="keyText">Chưa có chìa</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="hud-item">
+                    <span class="hud-icon">⏱</span>
+                    <span id="timer">00:00</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-icon">♥</span>
+                    <span id="steps">0</span>
+                </div>
+            </div>
+        </div>
+        <canvas id="gameCanvas"></canvas>
+        <div id="mobileControls">
+            <button class="mobile-btn" id="btnUp" ontouchstart="mobileMove('up')" onmousedown="mobileMove('up')">▲</button>
+            <div class="mobile-row">
+                <button class="mobile-btn" id="btnLeft" ontouchstart="mobileMove('left')" onmousedown="mobileMove('left')">◄</button>
+                <button class="mobile-btn" id="btnDown" ontouchstart="mobileMove('down')" onmousedown="mobileMove('down')">▼</button>
+                <button class="mobile-btn" id="btnRight" ontouchstart="mobileMove('right')" onmousedown="mobileMove('right')">►</button>
+            </div>
+        </div>
+        <div id="message" class="hidden"></div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="screen">
+        <div class="win-content">
+            <div class="win-icon">
+                <span style="font-size: 3rem; filter: drop-shadow(0 0 10px #ff4466);">💀</span>
+            </div>
+            <h2 class="win-title" style="color: var(--danger); text-shadow: 2px 2px 0 #660011, 0 0 20px rgba(255, 68, 102, 0.5);">BỊ BẮT!</h2>
+            <div class="win-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Tầng cao nhất</span>
+                    <span class="stat-value" id="gameOverLevel">1</span>
+                </div>
+            </div>
+            <button class="btn-restart" onclick="restartGame()">
+                ◄ THỬ LẠI
+            </button>
+        </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div id="winScreen" class="screen">
+        <div class="win-content">
+            <div class="win-icon">
+                <canvas id="winCatCanvas" width="64" height="64"></canvas>
+            </div>
+            <h2 class="win-title">THOÁT THÀNH CÔNG!</h2>
+            <div class="win-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Tầng đã vượt</span>
+                    <span class="stat-value" id="winLevel">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Thời gian</span>
+                    <span class="stat-value" id="winTime">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Số bước</span>
+                    <span class="stat-value" id="winSteps">0</span>
+                </div>
+            </div>
+            <button class="btn-start" onclick="nextLevel()">
+                <span>► TẦNG TIẾP THEO</span>
+            </button>
+            <button class="btn-restart" onclick="restartGame()">
+                ◄ VỀ MENU
+            </button>
+        </div>
+    </div>
+
+    <script src="maze.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
